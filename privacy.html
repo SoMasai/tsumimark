@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プライバシーポリシー — TsumiMark</title>
+<meta name="description" content="Chrome / Edge 拡張機能 TsumiMark のプライバシーポリシー">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+  :root {
+    --bg: #f4f5f7; --surface: #ffffff; --ink: #1f2330; --muted: #6b7180; --line: #dde0e7;
+    --accent: #4f7cff; --accent-soft: #e6ecff;
+    --font-display: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1e1f22; --surface: #2b2d31; --ink: #ececef; --muted: #a2a6b0; --line: #3a3d44;
+      --accent: #7c9cff; --accent-soft: #2c3550; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1e1f22; --surface: #2b2d31; --ink: #ececef; --muted: #a2a6b0; --line: #3a3d44;
+    --accent: #7c9cff; --accent-soft: #2c3550; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.9 var(--font-body); padding-inline: 16px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  a { color: var(--accent); }
+  .site-head { display: flex; align-items: center; gap: 10px; padding-block: 22px; }
+  .site-head a { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; }
+  .site-head strong { font-family: var(--font-display); font-weight: 900; font-size: 20px; }
+  h1, h2 { font-family: var(--font-display); line-height: 1.4; }
+  h1 { font-size: clamp(26px, 4vw, 34px); margin: 24px 0 8px; }
+  h2 { font-size: 19px; margin: 40px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  p, ul { margin: 0 0 12px; }
+  ul { padding-left: 1.3em; }
+  li + li { margin-top: 6px; }
+  .meta { color: var(--muted); font-size: 14px; }
+  .summary { padding: 18px 22px; border-radius: 12px; background: var(--accent-soft); margin: 24px 0; }
+  .summary ul { margin: 0; }
+  code { font-size: .9em; padding: .1em .35em; border-radius: 4px; background: var(--surface); overflow-wrap: anywhere; }
+  footer { margin-top: 56px; padding-block: 24px 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+  footer a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-head">
+    <a href="./"><img src="icon-128.png" width="32" height="32" alt=""><strong>TsumiMark</strong></a>
+  </header>
+
+  <h1>プライバシーポリシー</h1>
+  <p class="meta">制定日：2026年11月28日</p>
+
+  <p>このページは、Chrome / Edge 用の拡張機能「TsumiMark」（以下「本拡張機能」）が、利用者の情報をどのように扱うかを説明するものです。</p>
+
+  <div class="summary">
+    <ul>
+      <li>ブックマークやメモは、利用者のブラウザの中と、利用者自身の Google ドライブにだけ保存されます。</li>
+      <li>開発者のサーバーはありません。開発者が利用者のデータを受け取ったり、見たりすることはありません。</li>
+      <li>広告・アクセス解析・データの販売は行いません。</li>
+    </ul>
+  </div>
+
+  <h2>1. ブラウザの中に保存する情報</h2>
+  <p>本拡張機能は、次の情報をブラウザの拡張機能用の保存領域（<code>chrome.storage.local</code>）に保存します。この情報は利用者のパソコンの中にあり、外部には送信しません。</p>
+  <ul>
+    <li>保存したページのタイトルと URL、リンクのメモ、ノート、カテゴリやグループの名前とメモ欄</li>
+    <li>カテゴリの開閉など、画面の表示状態</li>
+    <li>Google ドライブとの連携の状態（自動バックアップのオン・オフ、最後にバックアップした日時など）</li>
+  </ul>
+  <p>本拡張機能を削除すると、これらの情報もブラウザから削除されます。</p>
+
+  <h2>2. Google ドライブへのバックアップ</h2>
+  <p>利用者が「ドライブにバックアップ」を選び、Google アカウントでログインした場合にだけ、次のように Google ドライブを使います。</p>
+  <ul>
+    <li>利用者のドライブに「TsumiMark バックアップ」フォルダを作り、1 の情報を JSON ファイルとして保存します。ログインしている間は、1日1回、内容が変わっていれば自動で保存します。</li>
+    <li>復元のときは、このフォルダにあるバックアップの一覧を読み、選ばれたファイルを読み込みます。</li>
+    <li>保存しているバックアップが20件を超えたら、古いものをドライブのゴミ箱に移します。</li>
+  </ul>
+  <p>Google に求める権限は <code>drive.file</code> だけです。これは「本拡張機能が作ったファイルだけを読み書きできる」権限で、利用者のドライブにあるほかのファイルを見ることはできません。ログインに使う認証情報（アクセストークン）はブラウザが管理し、開発者に送られることはありません。</p>
+  <p>本拡張機能による Google API から受け取った情報の利用と他のアプリへの移転は、<a href="https://developers.google.com/terms/api-services-user-data-policy">Google API サービスのユーザーデータに関するポリシー</a>（限定使用の要件を含む）に従います。Google ドライブから受け取った情報は、利用者のバックアップと復元のためだけに使い、ほかの目的には使いません。</p>
+  <p>連携をやめるときは、ドライブのメニューから「ログアウト」を選ぶか、<a href="https://myaccount.google.com/permissions">Google アカウントのサードパーティ接続の設定</a>から TsumiMark へのアクセスを削除してください。ドライブに保存したバックアップは利用者のファイルなので、不要なら利用者自身で削除できます。</p>
+
+  <h2>3. 開いているタブの情報</h2>
+  <p>ボードの「開いているタブ」の一覧と、ページの保存のために、開いているタブのタイトル・URL・アイコンを読み取ります。読み取った情報は画面に表示するためと、利用者が保存を選んだときに 1 の保存領域へ書き込むためだけに使い、外部には送信しません。</p>
+  <p>サイトのアイコンは、ブラウザがすでに持っているアイコンを表示します。そのために外部へ通信することはありません。</p>
+
+  <h2>4. Web 検索</h2>
+  <p>ボードの検索欄に入力した言葉は、ブラウザで設定されている検索エンジン（Google、Bing など）にそのまま渡して検索します。本拡張機能は入力した言葉を保存しません。検索結果のページでの情報の扱いは、その検索エンジンのプライバシーポリシーに従います。</p>
+
+  <h2>5. そのほか</h2>
+  <ul>
+    <li>会社などで管理者が一括でインストールしたかどうかを、ブラウザの中だけで確認し、寄付のお願いを表示するかどうかを決めます。この結果は外部に送信しません。</li>
+    <li>本拡張機能は、Google ドライブ（2 の場合）以外のサーバーと通信しません。</li>
+    <li>利用者の情報を第三者に販売・提供することはありません。</li>
+  </ul>
+
+  <h2>6. このポリシーの変更</h2>
+  <p>本拡張機能の機能が変わり、情報の扱いが変わる場合は、このページを更新し、制定日の下に更新日を記載します。</p>
+
+  <h2>7. お問い合わせ</h2>
+  <p>このポリシーや本拡張機能についてのお問い合わせは、<a href="https://github.com/SoMasai/tsumimark/issues">GitHub の Issues</a> からお願いします。</p>
+
+  <footer>
+    <a href="./">TsumiMark のトップへ戻る</a>
+  </footer>
+</div>
+</body>
+</html>

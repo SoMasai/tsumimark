@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TsumiMark — タブとブックマークをカードで整理</title>
+<meta name="description" content="TsumiMark は、新しいタブにブックマークをカードで並べる Chrome / Edge 拡張機能です。メモやノートも書けて、Google ドライブに自動でバックアップされます。">
+<meta property="og:title" content="TsumiMark — タブとブックマークをカードで整理">
+<meta property="og:description" content="新しいタブにブックマークをカードで並べる Chrome / Edge 拡張機能。メモ・ノート・Google ドライブへの自動バックアップ。">
+<meta property="og:image" content="https://somasai.github.io/tsumimark/screenshots/board.png">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="icon-128.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+  /* レイアウト：拡張機能の画面そのままの配色。冒頭に実物と同じカードを並べ、機能ごとに「説明＋スクリーンショット」を左右交互に置く */
+  :root {
+    --bg: #f4f5f7;          /* ボードの背景 */
+    --surface: #ffffff;     /* カード */
+    --ink: #1f2330;
+    --muted: #6b7180;
+    --line: #dde0e7;
+    --accent: #4f7cff;      /* 拡張機能のアクセント */
+    --accent-soft: #e6ecff;
+    --note: #fff7d1;        /* ノートカード */
+    --note-ink: #5c4a00;
+    --star: #f5a623;
+    --shadow: 0 1px 3px rgb(20 30 60 / 12%), 0 8px 24px rgb(20 30 60 / 6%);
+    --font-display: "Zen Kaku Gothic New", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1e1f22; --surface: #2b2d31; --ink: #ececef; --muted: #a2a6b0; --line: #3a3d44;
+      --accent: #7c9cff; --accent-soft: #2c3550; --note: #3b3624; --note-ink: #f3e3a6; --star: #f5b445;
+      --shadow: 0 1px 3px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 25%);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1e1f22; --surface: #2b2d31; --ink: #ececef; --muted: #a2a6b0; --line: #3a3d44;
+    --accent: #7c9cff; --accent-soft: #2c3550; --note: #3b3624; --note-ink: #f3e3a6; --star: #f5b445;
+    --shadow: 0 1px 3px rgb(0 0 0 / 40%), 0 8px 24px rgb(0 0 0 / 25%);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 400 16px/1.8 var(--font-body);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; line-height: 1.35; margin: 0; }
+  p { margin: 0; }
+  a { color: var(--accent); }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  kbd {
+    font-family: var(--font-mono); font-size: .85em; padding: .1em .45em; border-radius: 5px;
+    background: var(--surface); border: 1px solid var(--line); border-bottom-width: 2px; white-space: nowrap;
+  }
+
+  /* ---------- ヘッダー ---------- */
+  .site-head { display: flex; align-items: center; gap: 10px; padding-block: 22px; }
+  .logo { width: 32px; height: 32px; display: block; }
+  .site-head nav { margin-left: auto; font-size: 14px; }
+  .site-head strong { font-family: var(--font-display); font-weight: 900; font-size: 20px; letter-spacing: .01em; }
+  .site-head .ver { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+  /* ---------- 冒頭 ---------- */
+  .hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding-block: 40px 56px; }
+  .hero h1 { font-size: clamp(32px, 5.2vw, 54px); font-weight: 900; letter-spacing: -.01em; word-break: auto-phrase; }
+  .hero h1 em { font-style: normal; color: var(--accent); }
+  .hero .lead { margin-top: 18px; font-size: 17px; color: var(--muted); max-width: 30em; }
+  .hero .facts { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; }
+  .hero .facts li { font-size: 13px; padding: 4px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); }
+
+  /* 実物と同じ形のカード */
+  .deck { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .deck .label { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; font-family: var(--font-display); font-weight: 700; }
+  .deck .label span { font-family: var(--font-body); font-weight: 400; font-size: 12px; color: var(--muted); }
+  .card { position: relative; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 10px 14px; border-radius: 8px; background: var(--surface); box-shadow: var(--shadow); min-width: 0; }
+  .card .fav { flex: none; width: 18px; height: 18px; border-radius: 4px; display: grid; place-items: center; font: 700 10px/1 var(--font-body); color: #fff; }
+  .card .txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.4; }
+  .card .t { font-size: 14px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card .m { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card .s { position: absolute; top: 4px; right: 8px; font-size: 12px; color: var(--star); }
+  .card.note { align-items: flex-start; background: var(--note); color: var(--note-ink); font-size: 13px; line-height: 1.6; white-space: pre-line; }
+  .deck .card:nth-child(3) { transform: rotate(-.6deg); }
+  .deck .card:nth-child(5) { transform: rotate(.5deg); }
+
+  /* ---------- 機能 ---------- */
+  .section-title { font-size: clamp(24px, 3.4vw, 32px); font-weight: 900; padding-block: 24px 8px; }
+  .features { display: grid; gap: 72px; padding-block: 24px 72px; }
+  .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: center; }
+  .feature:nth-child(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .feature:nth-child(even) .text { order: 2; }
+  .feature .text { display: grid; gap: 12px; min-width: 0; }
+  .feature .kicker { font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--accent); }
+  .feature h3 { font-size: clamp(20px, 2.6vw, 26px); font-weight: 700; }
+  .feature p { color: var(--muted); }
+  .feature ul { margin: 0; padding-left: 1.2em; color: var(--muted); }
+  .feature ul li + li { margin-top: 4px; }
+  .shot { margin: 0; min-width: 0; }
+  .shot img { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); box-shadow: var(--shadow); background: var(--surface); }
+  .shot.narrow img { max-width: 324px; margin-inline: auto; }
+  .shot figcaption { margin-top: 8px; font-size: 12px; color: var(--muted); text-align: center; }
+
+  /* ---------- 使い始める ---------- */
+  .start { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; padding-block: 8px 72px; }
+  .panel { padding: 24px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+  .panel h3 { font-size: 19px; margin-bottom: 12px; }
+  .panel ol { margin: 0; padding-left: 1.4em; }
+  .panel ol li + li { margin-top: 8px; }
+  .panel p { color: var(--muted); font-size: 14px; margin-top: 12px; }
+  code { font-family: var(--font-mono); font-size: .88em; padding: .1em .35em; border-radius: 4px; background: var(--bg); overflow-wrap: anywhere; }
+
+  .privacy { padding: 20px 24px; border-radius: 12px; background: var(--accent-soft); margin-bottom: 56px; }
+  .privacy h3 { font-size: 17px; margin-bottom: 6px; }
+  .privacy p { font-size: 14px; }
+
+  .notice-store { margin-top: 12px; padding: 10px 14px; border-radius: 8px; background: var(--accent-soft); color: var(--ink) !important; }
+  .site-foot a { color: inherit; }
+  .site-foot { padding-block: 24px 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between; }
+
+  @media (max-width: 820px) {
+    .hero, .feature, .feature:nth-child(even), .start { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .feature:nth-child(even) .text { order: 0; }
+    .hero { padding-block: 24px 40px; }
+    .features { gap: 56px; }
+  }
+  @media (max-width: 420px) {
+    .deck { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .deck .card { transform: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-head">
+    <img class="logo" src="icon-128.png" width="32" height="32" alt="">
+    <strong>TsumiMark</strong>
+    <span class="ver">v1.6.0</span>
+    <nav><a href="privacy.html">プライバシーポリシー</a></nav>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>タブとブックマークを、<em>カード</em>で整理する。</h1>
+      <p class="lead">新しいタブを開くと、いつものサイトがカードで並んでいます。開いているタブはドラッグで保存。メモやノートも同じ場所に書けて、Google ドライブに自動でバックアップされます。</p>
+      <ul class="facts">
+        <li>無料</li>
+        <li>Chrome / Edge</li>
+        <li>グループ → カテゴリ の2段で整理</li>
+        <li>ドライブに1日1回 自動バックアップ</li>
+      </ul>
+    </div>
+
+    <div class="deck" aria-label="カードの例">
+      <div class="label">京都旅行の計画 <span>4件</span></div>
+      <div class="card"><span class="fav" style="background:#c8102e">京</span><span class="txt"><span class="t">京都観光Navi</span><span class="m">紅葉は東福寺と永観堂</span></span><span class="s">★</span></div>
+      <div class="card"><span class="fav" style="background:#34a853">G</span><span class="txt"><span class="t">Google マップ</span><span class="m">2泊3日のルート</span></span></div>
+      <div class="card"><span class="fav" style="background:#0068b7">JR</span><span class="txt"><span class="t">JRおでかけネット</span><span class="m">往復の新幹線を予約</span></span></div>
+      <div class="card note">持ち物
+・モバイルバッテリー
+・御朱印帳</div>
+    </div>
+  </section>
+
+  <h2 class="section-title">できること</h2>
+  <div class="features">
+    <article class="feature">
+      <div class="text">
+        <span class="kicker">ボード</span>
+        <h3>グループとカテゴリで、カードを並べる</h3>
+        <p>「仕事」「趣味」のようなグループの中にカテゴリを作り、リンクをカードで並べます。カードもカテゴリもグループも、ドラッグで自由に並べ替えられます。</p>
+        <ul>
+          <li>左の一覧はツリー表示。クリックでその場所へスクロール</li>
+          <li>★を付けたカードは先頭の「お気に入り」にも出る</li>
+          <li>カテゴリ・グループの開閉は次に開いたときも覚えている</li>
+          <li>右側には開いているタブ。ドラッグで保存、× で閉じる</li>
+          <li>ボードの上の検索欄から、そのまま Web 検索</li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <img src="screenshots/board.png" width="1280" height="800" alt="TsumiMark のボード。左にグループとカテゴリのツリー、中央にカード、右に開いているタブ" loading="lazy">
+      </figure>
+    </article>
+
+    <article class="feature">
+      <div class="text">
+        <span class="kicker">メモとノート</span>
+        <h3>リンクに一言、カテゴリに予定、ボードにノート</h3>
+        <p>保存した理由をリンクのメモに、旅行の日程をカテゴリのメモ欄に、持ち物リストを黄色いノートカードに。書いた内容は入力が止まると自動で保存されます。</p>
+        <ul>
+          <li>保存ボタンはなし。<kbd>Esc</kbd> か <kbd>Ctrl</kbd>+<kbd>Enter</kbd> で閉じるだけ</li>
+          <li>メモもノートも検索の対象</li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <img src="screenshots/note.png" width="1280" height="800" alt="ノートカードを編集しているダイアログ" loading="lazy">
+      </figure>
+    </article>
+
+    <article class="feature">
+      <div class="text">
+        <span class="kicker">右クリック</span>
+        <h3>右クリックで、その場ですぐ操作</h3>
+        <p>カード、カテゴリ、グループ、何もない場所。右クリックした場所に合わせたメニューが出ます。新しいタブで開く、URL をコピー、名前を変更、書き出しまで、ここからできます。</p>
+        <ul>
+          <li>カテゴリやグループ単位で Markdown・HTML・JSON に書き出し</li>
+          <li>消したものは数秒間「元に戻す」で戻せる</li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <img src="screenshots/context-menu.png" width="1280" height="800" alt="カードを右クリックして出たメニュー" loading="lazy">
+      </figure>
+    </article>
+
+    <article class="feature">
+      <div class="text">
+        <span class="kicker">保存</span>
+        <h3>ページの保存は、場面に合わせて</h3>
+        <p>ツールバーのボタンからは、カテゴリを選んでメモや★も付けられます。急ぐときはページを右クリックするか、<kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> で前回のカテゴリにすぐ保存。</p>
+        <ul>
+          <li>ボードの右側の「開いているタブ」を、カテゴリや左の一覧へドラッグして保存</li>
+          <li>ウィンドウの「保存」ボタンで、そのウィンドウのタブをまとめて新しいカテゴリに</li>
+          <li>保存済みのページなら、どのカテゴリにあるかを表示</li>
+          <li>右クリックとショートカットでは、同じページを重ねて保存しない</li>
+        </ul>
+      </div>
+      <figure class="shot narrow">
+        <img src="screenshots/popup.png" width="648" height="860" alt="ツールバーのボタンから開く保存画面" loading="lazy">
+      </figure>
+    </article>
+
+    <article class="feature">
+      <div class="text">
+        <span class="kicker">バックアップ</span>
+        <h3>Google ドライブに、毎日自動でバックアップ</h3>
+        <p>Google アカウントでログインすると、ドライブの「TsumiMark バックアップ」フォルダに保存されます。パソコンを替えたときは、一覧から日時を選んで復元するだけです。</p>
+        <ul>
+          <li>前回から1日たっていて、中身が変わっていれば自動で保存</li>
+          <li>最新の20件を残し、それより古いものはゴミ箱へ</li>
+          <li>JSON ファイルへの書き出し・読み込みもそのまま使える</li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <img src="screenshots/drive-menu.png" width="1280" height="800" alt="Google ドライブのメニュー。最終バックアップの日時と、今すぐバックアップ、復元、自動バックアップの切り替え" loading="lazy">
+      </figure>
+    </article>
+
+    <article class="feature">
+      <div class="text">
+        <span class="kicker">ダークモード</span>
+        <h3>パソコンの設定に合わせて、暗い画面にも</h3>
+        <p>Windows や macOS をダークモードにしていれば、TsumiMark も自動で暗い配色になります。黒いアイコンのサイトも見えるように、アイコンには明るい下地を敷いています。</p>
+      </div>
+      <figure class="shot">
+        <img src="screenshots/board-dark.png" width="1280" height="800" alt="ダークモードのボード" loading="lazy">
+      </figure>
+    </article>
+  </div>
+
+  <h2 class="section-title">使い始める</h2>
+  <div class="start">
+    <section class="panel">
+      <h3>拡張機能を入れる</h3>
+      <ol>
+        <li>Chrome ウェブストアの TsumiMark のページで「Chrome に追加」を押す（Edge も同じページから追加できます）</li>
+        <li>新しいタブを開く。「変更を保持しますか？」と出たら「保持」を選ぶ</li>
+      </ol>
+      <p class="notice-store">Chrome ウェブストアでの公開を準備中です。公開したら、ここにリンクを載せます。</p>
+      <p>ツールバーのパズルのアイコンから TsumiMark をピン留めしておくと、保存ボタンがすぐ押せます。</p>
+    </section>
+    <section class="panel">
+      <h3>Google ドライブにつなぐ</h3>
+      <ol>
+        <li>ボード右上の「☁ ドライブ」→「ドライブに今すぐバックアップ」を押す</li>
+        <li>Google のログイン画面でアカウントを選び、ドライブへのアクセスを許可する</li>
+        <li>ドライブに「TsumiMark バックアップ」フォルダができていれば完了</li>
+      </ol>
+    </section>
+  </div>
+
+  <section class="privacy">
+    <h3>データの置き場所</h3>
+    <p>ブックマークやメモは、ブラウザの中と、あなたの Google ドライブにだけ保存されます。ドライブへのアクセスは、TsumiMark が作ったファイルだけに限られていて、ほかのファイルは見えません。それ以外のサーバーにデータを送ることはありません。詳しくは<a href="privacy.html">プライバシーポリシー</a>をご覧ください。</p>
+  </section>
+
+  <footer class="site-foot">
+    <span>TsumiMark v1.6.0 — Chrome / Edge 用拡張機能</span>
+    <span>スクリーンショットはサンプルのデータです</span>
+    <span><a href="privacy.html">プライバシーポリシー</a> ・ <a href="https://github.com/SoMasai/tsumimark/issues">お問い合わせ（GitHub）</a></span>
+  </footer>
+</div>
+</body>
+</html>
